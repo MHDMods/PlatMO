@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>LSRequiresIPhoneOS</key><true/>
+  <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+  <key>UILaunchScreen</key><dict/>
+  <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+  <key>UIUserInterfaceStyle</key><string>Dark</string>
+  <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+  <key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+  <!-- calls go on while the app is in the background, and now and then it may look for new messages -->
+  <key>UIBackgroundModes</key><array><string>audio</string><string>fetch</string></array>
+  <key>BGTaskSchedulerPermittedIdentifiers</key><array><string>app.platmo.phone.look</string></array>
+  <!-- "Open in the App" on the page of a log in code -->
+  <key>CFBundleURLTypes</key><array><dict><key>CFBundleURLName</key><string>app.platmo.phone</string><key>CFBundleURLSchemes</key><array><string>platmo</string></array></dict></array>
+  <key>NSMicrophoneUsageDescription</key><string>For calls and voice messages.</string>
+  <key>NSCameraUsageDescription</key><string>For video calls and photos you send.</string>
+  <key>NSPhotoLibraryAddUsageDescription</key><string>To save pictures you choose to keep.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Only needed when your server is in your own home network.</string>
+  <!-- a server at home can have a plain http address, the same as in the other apps -->
+  <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+  <key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict>
+</plist>

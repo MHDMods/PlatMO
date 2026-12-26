@@ -1,25 +1,28 @@
-# iPhone test app
+# iPhone app 0.0.30.3
 
-A small C# app that uses the same window code (Avalonia) as PlatMO. It answers two questions before the whole app is moved to the iPhone: can GitHub's free Mac build it without a paid Apple account, and does it open and work on an iPhone?
+A real C# app, not a website: the same source files as the Windows app (`0.0.30.3/client/desktop/src`) and the phone screens of the Android app (`phone app/android/0.0.30.3`). Runs on iPhones and iPads with iOS 16.4 or newer.
 
-**The code compiles on Windows, but it has never been built on a Mac or opened on an iPhone.** This test is for finding that out.
+A few of those shared files have to be a little different for an iPhone. They are in the `changed` folder, and only the iPhone build uses them, so the Windows and Android apps of 0.0.30.3 stay exactly as they were built.
 
-## 1. Build it on GitHub
-1. On github.com press **+**, then **New repository**. Any name works. Choose **Public**: GitHub's Macs are free there. Everyone can see the files, and nothing personal is in them.
-2. On the new page press **uploading an existing file**. Drag in **everything inside this folder**: `app`, `.github`, `.gitignore` and `README.md`. Press **Commit changes**.
-3. Open the **Actions** tab, then **iPhone app**. It starts by itself. If it doesn't, press **Run workflow**.
-4. When it has finished, open that run. At the bottom under **Artifacts** there are two downloads: `PlatMO-Test-ipa` (the app) and `picture-and-log` (a picture of the app in a pretend iPhone, and what it wrote).
+Apple only lets iPhone apps be built on a Mac. GitHub lends one for free, so you don't need your own.
 
-If it turns red, open the red step and copy its last lines.
+## Building it on GitHub
+1. Double-click **github-zip.bat**. It makes `platmo-iphone.zip` here. Your server address, accounts, keys and passwords are not in it, but the source code is: in a public project everyone can read it.
+2. Only the first time: open the file in `.github/workflows` of your GitHub project, press the pencil, replace everything with the text of `iphone.yml` from this folder, and commit. Upload the zip (step 3) before this, or the first run finds nothing to build.
+3. In the project: **Add file > Upload files**, drop `platmo-iphone.zip`, commit.
+4. Under **Actions** a run starts. It has two parts: **App file for a real iPhone** and **Try it in a pretend iPhone**. When it is done, its page has `PlatMO-ipa` (the app) and `pictures-and-log` at the bottom.
 
-## 2. Put it on an iPhone (from Windows)
-1. Install [Sideloadly](https://sideloadly.io). Its page also says which iTunes and iCloud it needs.
-2. Connect the iPhone with a cable and tap **Trust**.
-3. Unzip `PlatMO-Test-ipa`, drag `PlatMO-Test.ipa` into Sideloadly, type your Apple ID and press **Start**. An extra Apple ID made only for this is safer than your main one.
-4. On the iPhone: **Settings > General > VPN & Device Management**, tap your Apple ID, then **Trust**.
-5. Newer iPhones also need **Settings > Privacy & Security > Developer Mode** on. The iPhone restarts once.
+## Putting it on an iPhone
+Without a paid Apple Developer account (99 dollars a year), the app is put on with **Sideloadly** on a computer and a normal Apple account. It then runs for 7 days, after that it has to be put on again. With the paid account it can be shared through TestFlight.
 
-With a free Apple ID the app stops opening after 7 days. Do step 3 again then.
+The app asks for the server address when you log in.
 
-## 3. What to try
-Press the three buttons: the server (type its address), the internet and the microphone. Turn the phone, scroll, and type something.
+## What an iPhone doesn't allow
+- **Sharing its own screen.** Apple only allows it through a separate add-on, which has to be tried on a real iPhone. Watching and controlling others works the same as on Android.
+- **Being controlled by someone else.** Apple doesn't allow it.
+- **Being woken for messages and calls while the app is closed.** That needs Apple's push service and the paid account. Without it, messages come when you open the app, and now and then when iOS lets it look. A call you are already in goes on in the background.
+- **Hiding a view-once message from screenshots.**
+
+`phone.config.json` holds the name, the app's id and the server. The server is always left out of the zip.
+
+`SelfTest.cs`, `try-server.js` and `on-github.sh` are what GitHub runs. The self test is only in the app for the pretend iPhone.

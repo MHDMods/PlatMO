@@ -1,0 +1,90 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The iPhone app: the same C# source files as the Windows app (0.0.30.3/client/desktop/src) and the phone screens of the Android app
+       (phone app/android/0.0.30.3), built for iOS. Only what an iPhone does differently (sound, camera, video codec, notifications) is in this folder.
+       Name, id and server come from phone.config.json: the build on GitHub passes them in. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>16.4</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Cord.App</RootNamespace>
+    <AssemblyName>Cord</AssemblyName>
+    <Nullable>enable</Nullable>
+    <AvaloniaAccessUnstablePrivateApis>true</AvaloniaAccessUnstablePrivateApis>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <DefineConstants>$(DefineConstants);PHONE;IOS</DefineConstants>
+    <!-- SelfTest=true: the app for the pretend iPhone tries itself out (SelfTest.cs) -->
+    <DefineConstants Condition="'$(SelfTest)' == 'true'">$(DefineConstants);SELFTEST</DefineConstants>
+    <!-- real error texts, not names like net_http_client_execution_error -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <!-- settings and messages are read and written by looking at the classes: an iPhone build turns that off by itself -->
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- only Microsoft's own part is made smaller: the app looks its own classes up by name -->
+    <TrimMode>partial</TrimMode>
+    <!-- all of it is real iPhone code; the interpreter is only there for the few things that can't be known before -->
+    <MtouchInterpreter>-all</MtouchInterpreter>
+    <AppName Condition="'$(AppName)' == ''">PlatMO</AppName>
+    <ApplicationTitle>$(AppName)</ApplicationTitle>
+    <ApplicationId Condition="'$(ApplicationId)' == ''">app.platmo.phone</ApplicationId>
+    <ApplicationDisplayVersion>0.0.30</ApplicationDisplayVersion> <!-- Apple only takes three numbers here; the app itself says 0.0.30.3 -->
+    <ApplicationVersion>3004</ApplicationVersion>
+    <AppIcon>AppIcon</AppIcon>
+    <NoWarn>$(NoWarn);CA1416;CA1422;CS0618;CS8632</NoWarn>
+    <Desktop Condition="'$(Desktop)' == ''">../../../0.0.30.3/client</Desktop>
+    <Android Condition="'$(Android)' == ''">../../android/0.0.30.3</Android>
+    <!-- NoVideo=true leaves the video player's engine out (in case it has no part for the pretend iPhone) -->
+    <NoVideo Condition="'$(NoVideo)' == ''">false</NoVideo>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="$(Android)/ControlPage.cs;$(Android)/PhoneLayout.cs;$(Android)/Fit.cs;$(Android)/Hold.cs;$(Android)/Emojis.cs;$(Android)/MainWindow.cs;$(Android)/Parts.cs;$(Android)/Sleep.cs;$(Android)/RnNoise.cs;$(Android)/RnNoiseCode.cs" LinkBase="Shared/Phone" />
+    <Compile Include="$(Desktop)/desktop/src/Cord.Client/*.cs" LinkBase="Shared/Client" />
+    <Compile Include="$(Desktop)/desktop/src/Cord.Media/*.cs;$(Desktop)/desktop/src/Cord.Media/Audio/*.cs;$(Desktop)/desktop/src/Cord.Media/Video/*.cs" LinkBase="Shared/Media" />
+    <Compile Include="$(Desktop)/desktop/src/Cord.Media/Windows/FilePlayer.cs;$(Desktop)/desktop/src/Cord.Media/Windows/SoundMixer.cs" LinkBase="Shared/Media" />
+    <Compile Include="$(Desktop)/desktop/src/Cord.App/*.cs;$(Desktop)/desktop/src/Cord.App/Ui/*.cs;$(Desktop)/desktop/src/Cord.App/Views/*.cs;$(Desktop)/desktop/src/Cord.App/Services/*.cs" LinkBase="Shared/App" />
+    <!-- parts that only make sense on a computer -->
+    <Compile Remove="$(Desktop)/desktop/src/Cord.App/MainWindow.cs;$(Desktop)/desktop/src/Cord.App/Services/SingleInstance.cs;$(Desktop)/desktop/src/Cord.App/Services/Startup.cs;$(Desktop)/desktop/src/Cord.App/Services/Activity.cs;$(Desktop)/desktop/src/Cord.App/Ui/HtmlPage.cs;$(Desktop)/desktop/src/Cord.App/Ui/NoCapture.cs;$(Desktop)/desktop/src/Cord.App/Views/PrayerCard.cs;$(Desktop)/desktop/src/Cord.App/Views/FaultWindow.cs" />
+    <!-- an iPhone has its own video codec and camera; the noise remover is the phones' one -->
+    <Compile Remove="$(Desktop)/desktop/src/Cord.Media/Video/H264.cs;$(Desktop)/desktop/src/Cord.Media/Video/Camera.cs;$(Desktop)/desktop/src/Cord.Media/Audio/RnNoise.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <AvaloniaXaml Include="$(Desktop)/desktop/src/Cord.App/App.axaml" Link="App.axaml" />
+    <AvaloniaResource Include="$(Desktop)/desktop/src/Cord.App/Assets/**" Link="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="$(Desktop)/shared/fonts/*.ttf" Link="Assets/Fonts/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="$(Desktop)/icons/*.svg" LogicalName="Cord.icon.%(Filename).svg" />
+    <EmbeddedResource Include="$(Desktop)/emoji.txt" LogicalName="Cord.emoji.txt" />
+    <EmbeddedResource Include="$(Desktop)/shared/ui.json" LogicalName="Cord.ui.json" />
+    <EmbeddedResource Include="$(Desktop)/shared/brand.json" LogicalName="Cord.brand.json" />
+    <EmbeddedResource Include="$(Desktop)/shared/profanity.js" LogicalName="Cord.profanity.js" />
+    <EmbeddedResource Include="$(Desktop)/shared/prayer.json" LogicalName="Cord.prayer.json" />
+    <EmbeddedResource Include="$(Desktop)/shared/picture-rules.json" LogicalName="Cord.picture-rules.json" />
+    <EmbeddedResource Include="$(Desktop)/shared/rnnoise.wasm" LogicalName="Cord.rnnoise.wasm" />
+    <EmbeddedResource Include="$(Desktop)/client.config.json" LogicalName="Cord.client.config.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.iOS" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="NAudio.Core" Version="2.2.1" />
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+    <PackageReference Include="VideoLAN.LibVLC.iOS" Version="3.6.1" Condition="'$(NoVideo)' != 'true'" />
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.24.4" />
+    <!-- the picture filter's engine is part of the app itself: its way in has to stay findable by name -->
+    <ReferenceNativeSymbol Include="OrtGetApiBase" SymbolType="Function" SymbolMode="" />
+  </ItemGroup>
+  <!-- the server address and its lock are kept in the app itself -->
+  <ItemGroup>
+    <AssemblyMetadata Include="AppName" Value="$(AppName)" />
+    <AssemblyMetadata Include="Server" Value="$(Server)" />
+    <AssemblyMetadata Include="LockServer" Value="$(LockServer)" />
+    <AssemblyMetadata Include="BuildVersion" Value="$(BuildVersion)" />
+    <AssemblyMetadata Include="BuildId" Value="$(BuildId)" />
+    <AssemblyMetadata Include="BuildAt" Value="$(BuildAt)" />
+  </ItemGroup>
+</Project>
