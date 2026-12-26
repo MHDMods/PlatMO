@@ -54,16 +54,17 @@ jobs:
       - name: Open it and take a picture
         timeout-minutes: 15
         run: |
-          id="$(xcrun simctl list devices available | grep -E '^ +iPhone' | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')"
-          test -n "$id"
+          id="$(xcrun simctl list devices available | grep -E '^ +iPhone [0-9]+ Pro \(' | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')"
+          test -n "$id" # an ordinary iPhone: the folding one has two screens, and the picture needs one
           xcrun simctl boot "$id"
           xcrun simctl bootstatus "$id"
           app="$(find bin/Debug -maxdepth 4 -name '*.app' -type d | head -1)"
           xcrun simctl install "$id" "$app"
           SIMCTL_CHILD_PLATMO_AUTO=1 xcrun simctl launch --stdout="$PWD/out/log.txt" --stderr="$PWD/out/errors.txt" "$id" app.platmo.phone.test
-          sleep 25
-          xcrun simctl io "$id" screenshot out/iphone.png
+          for i in $(seq 40); do grep -qs "PLATMO-TEST Internet: " out/log.txt out/errors.txt && break; sleep 3; done
+          sleep 5
           cat out/log.txt out/errors.txt
+          xcrun simctl io "$id" screenshot out/iphone.png
           grep -q "PLATMO-TEST Internet: answer 200" out/log.txt out/errors.txt
       - uses: actions/upload-artifact@v7
         if: always()
