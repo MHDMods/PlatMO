@@ -1,0 +1,50 @@
+# Builds the iPhone app on GitHub's Mac. Goes to .github/workflows/iphone.yml. It unpacks platmo-iphone.zip (made by github-zip.bat)
+# and runs what is inside, so for a new version only the zip has to be uploaded again.
+# No Apple account is used, so the app file is not signed: Sideloadly signs it when it puts it on the iPhone.
+name: iPhone app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+jobs:
+  app:
+    name: App file for a real iPhone
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: unzip -q platmo-iphone.zip -d src
+      - name: Get the iPhone tools for C#
+        run: bash src/run.sh tools
+      - name: Build
+        run: bash src/run.sh app
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PlatMO-ipa
+          path: out/PlatMO.ipa
+          if-no-files-found: error
+  try:
+    name: Try it in a pretend iPhone
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - run: unzip -q platmo-iphone.zip -d src
+      - name: Get the iPhone tools for C#
+        run: bash src/run.sh tools
+      - name: Build, open and take pictures
+        run: bash src/run.sh try
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: pictures-and-log
+          path: out
+          if-no-files-found: warn
