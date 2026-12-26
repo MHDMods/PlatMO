@@ -1,0 +1,75 @@
+# Builds the iPhone test app on GitHub's Mac. No Apple account is used, so the app file is not signed: Sideloadly signs it when it puts it on the iPhone.
+name: iPhone app
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: iphone
+  cancel-in-progress: true
+env:
+  DOTNET_NOLOGO: "1"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_SDK: "10.0.405"
+  WORKLOAD: "10.0.405.2" # its iPhone part (27.3) needs exactly this Xcode:
+  XCODE: "27.3"
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - name: Choose Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s "/Applications/Xcode_$XCODE.app"
+          xcodebuild -version
+      - name: Get the iPhone tools for C#
+        run: |
+          printf '{"sdk":{"version":"%s","rollForward":"latestPatch"}}' "$DOTNET_SDK" > global.json
+          dotnet --version
+          sudo dotnet workload install ios --version "$WORKLOAD"
+      - name: Build for a real iPhone
+        run: dotnet build PlatMO.Test.csproj -c Release -r ios-arm64 -p:EnableCodeSigning=false
+      - name: Make the app file
+        run: |
+          app="$(find bin/Release -maxdepth 4 -name '*.app' -type d | head -1)"
+          test -n "$app"
+          mkdir -p out/Payload
+          cp -R "$app" out/Payload/
+          cd out && zip -qry PlatMO-Test.ipa Payload && ls -la PlatMO-Test.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: PlatMO-Test-ipa
+          path: app/out/PlatMO-Test.ipa
+          if-no-files-found: error
+      # from here on: the same app in a pretend iPhone, to see that it opens
+      - name: Build for the pretend iPhone
+        run: dotnet build PlatMO.Test.csproj -c Debug -r iossimulator-arm64
+      - name: Open it and take a picture
+        timeout-minutes: 15
+        run: |
+          id="$(xcrun simctl list devices available | grep -E '^ +iPhone' | tail -1 | grep -oE '[0-9A-F]{8}-[0-9A-F-]{27}')"
+          test -n "$id"
+          xcrun simctl boot "$id"
+          xcrun simctl bootstatus "$id"
+          app="$(find bin/Debug -maxdepth 4 -name '*.app' -type d | head -1)"
+          xcrun simctl install "$id" "$app"
+          SIMCTL_CHILD_PLATMO_AUTO=1 xcrun simctl launch --stdout="$PWD/out/log.txt" --stderr="$PWD/out/errors.txt" "$id" app.platmo.phone.test
+          sleep 25
+          xcrun simctl io "$id" screenshot out/iphone.png
+          cat out/log.txt out/errors.txt
+          grep -q "PLATMO-TEST Internet: answer 200" out/log.txt out/errors.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: picture-and-log
+          path: |
+            app/out/iphone.png
+            app/out/*.txt
+          if-no-files-found: warn
